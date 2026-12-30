@@ -1,5 +1,6 @@
 from datetime import date
 from db import get_connection
+from reports import category_report, monthly_report
 
 
 def add_expense():
@@ -12,7 +13,7 @@ def add_expense():
         print("Amount must be a positive number.")
         return
 
-    category = input("enter the category: ")
+    category = input("enter the category: ").strip().lower()
     description = input("enter the description: ")
 
     conn = get_connection()
@@ -49,7 +50,8 @@ while True:
     print("====expense tracker====")
     print("1. Add an expense")
     print("2. List expenses")
-    print("3. Quit")
+    print("3. reports")
+    print("4. quit")
 
     choice = input("Enter your choice: ")
 
@@ -60,7 +62,11 @@ while True:
         print("Listing expenses...")
         list_expenses()
     elif choice == "3":
-        print("good bye")
+        print("Generating reports...")
+        category_report()
+        monthly_report()
+    elif choice == "4":
+        print("Exiting...")
         break
     else:
         print("Invalid choice. Please try again")
