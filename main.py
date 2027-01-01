@@ -1,7 +1,17 @@
 from datetime import date
 from db import get_connection
 from reports import category_report, monthly_report
+from datetime import date, datetime
 
+def ask_date():
+    while True:
+        text = input("enter the date (YYYY-MM-DD, blank for today): ").strip()
+        if text == "":
+            return date.today()
+        try:
+            return datetime.strptime(text, "%Y-%m-%d").date()
+        except ValueError:
+            print("Invalid date. Example: 2026-12-31")
 
 def add_expense():
     try:
@@ -15,6 +25,7 @@ def add_expense():
 
     category = input("enter the category: ").strip().lower()
     description = input("enter the description: ")
+    expense_date = ask_date()
 
     conn = get_connection()
     cursor = conn.cursor()
@@ -41,7 +52,7 @@ def list_expenses():
     else:
         total = 0
         for i, expense in enumerate(expenses, start=1):
-            print(f"{i}. {expense['expense_date']} | {expense['amount']} | {expense['category']} | {expense['description']}")
+            print(f"{id}. {expense['expense_date']} | {expense['amount']} | {expense['category']} | {expense['description']}")
             total += expense["amount"]
         print(f"Total expenses: {total}")
 
