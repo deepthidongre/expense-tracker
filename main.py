@@ -31,7 +31,7 @@ def add_expense():
     cursor = conn.cursor()
     cursor.execute(
         "INSERT INTO expenses (amount, category, description, expense_date) VALUES (%s, %s, %s, %s)",
-        (amount, category, description, date.today()),
+        (amount, category, description, expense_date),
     )
     conn.commit()
     conn.close()
@@ -51,10 +51,35 @@ def list_expenses():
         print("No expenses to show")
     else:
         total = 0
-        for i, expense in enumerate(expenses, start=1):
-            print(f"{id}. {expense['expense_date']} | {expense['amount']} | {expense['category']} | {expense['description']}")
+        for expense in expenses:
+            print(f"{expense['id']}. {expense['expense_date']} | {expense['amount']} | {expense['category']} | {expense['description']}")
             total += expense["amount"]
         print(f"Total expenses: {total}")
+
+def delete_expense():
+    list_expenses()
+    try:
+        expense_id = int(input("enter the ID to delete: "))
+    except ValueError:
+        print("Invalid ID. Please enter a whole number.")
+        return
+
+    confirm = input(f"Delete expense {expense_id}? (y/n): ").strip().lower()
+    if confirm != "y":
+        print("Cancelled.")
+        return
+
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM expenses WHERE id = %s", (expense_id,))
+    conn.commit()
+    deleted = cursor.rowcount
+    conn.close()
+
+    if deleted == 0:
+        print("No expense found with that ID.")
+    else:
+        print("Expense deleted.")
 
 
 while True:
@@ -62,7 +87,8 @@ while True:
     print("1. Add an expense")
     print("2. List expenses")
     print("3. reports")
-    print("4. quit")
+    print("4. Delete an expense")
+    print("5. quit")
 
     choice = input("Enter your choice: ")
 
@@ -77,6 +103,9 @@ while True:
         category_report()
         monthly_report()
     elif choice == "4":
+        print("Deleting an expense...")
+        delete_expense()
+    elif choice == "5":
         print("Exiting...")
         break
     else:
